@@ -1,5 +1,5 @@
 import { Show, useClerk, useUser } from "@clerk/expo";
-import { Link } from "expo-router";
+import { Link, Stack } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function Page() {
@@ -8,6 +8,7 @@ export default function Page() {
 
     return (
         <View style={styles.container}>
+            <Stack.Screen options={{ headerShown: false }} />
             <Text style={styles.title}>Welcome!</Text>
             <Show when="signed-out">
                 <Link href="/(auth)/sign-in">

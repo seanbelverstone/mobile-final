@@ -3,7 +3,7 @@ import { ThemedView } from "@/components/themed-view";
 import { useAuth, useSignUp } from "@clerk/expo";
 import { type Href, Link, useRouter } from "expo-router";
 import React from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 
 export default function Page() {
     const { signUp, errors, fetchStatus } = useSignUp();
@@ -81,41 +81,52 @@ export default function Page() {
     }
 
     return (
-        <ThemedView style={styles.container}>
-            <ThemedText style={styles.title}>Sign up</ThemedText>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+            <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+                <ThemedView style={styles.container}>
+                    <Image style={{ resizeMode: "contain", width: 200, height: 200 }} source={require("@/assets/main-logo.png")} />
+                    <ThemedText style={styles.title}>Register</ThemedText>
+                    <ThemedText style={styles.label}>Email address</ThemedText>
+                    <TextInput
+                        style={styles.input}
+                        autoCapitalize="none"
+                        value={emailAddress}
+                        placeholder="Enter email"
+                        placeholderTextColor="#666666"
+                        onChangeText={(emailAddress) => setEmailAddress(emailAddress)}
+                        keyboardType="email-address"
+                    />
+                    {errors.fields.emailAddress && <ThemedText style={styles.error}>{errors.fields.emailAddress.message}</ThemedText>}
+                    <ThemedText style={styles.label}>Password</ThemedText>
+                    <TextInput
+                        style={styles.input}
+                        value={password}
+                        placeholder="Enter password"
+                        placeholderTextColor="#666666"
+                        secureTextEntry={true}
+                        onChangeText={(password) => setPassword(password)}
+                    />
+                    {errors.fields.password && <ThemedText style={styles.error}>{errors.fields.password.message}</ThemedText>}
+                    <Pressable
+                        style={({ pressed }) => [styles.button, (!emailAddress || !password || fetchStatus === "fetching") && styles.buttonDisabled, pressed && styles.buttonPressed]}
+                        onPress={handleSubmit}
+                        disabled={!emailAddress || !password || fetchStatus === "fetching"}
+                    >
+                        <ThemedText style={styles.buttonText}>Sign up</ThemedText>
+                    </Pressable>
 
-            <ThemedText style={styles.label}>Email address</ThemedText>
-            <TextInput
-                style={styles.input}
-                autoCapitalize="none"
-                value={emailAddress}
-                placeholder="Enter email"
-                placeholderTextColor="#666666"
-                onChangeText={(emailAddress) => setEmailAddress(emailAddress)}
-                keyboardType="email-address"
-            />
-            {errors.fields.emailAddress && <ThemedText style={styles.error}>{errors.fields.emailAddress.message}</ThemedText>}
-            <ThemedText style={styles.label}>Password</ThemedText>
-            <TextInput style={styles.input} value={password} placeholder="Enter password" placeholderTextColor="#666666" secureTextEntry={true} onChangeText={(password) => setPassword(password)} />
-            {errors.fields.password && <ThemedText style={styles.error}>{errors.fields.password.message}</ThemedText>}
-            <Pressable
-                style={({ pressed }) => [styles.button, (!emailAddress || !password || fetchStatus === "fetching") && styles.buttonDisabled, pressed && styles.buttonPressed]}
-                onPress={handleSubmit}
-                disabled={!emailAddress || !password || fetchStatus === "fetching"}
-            >
-                <ThemedText style={styles.buttonText}>Sign up</ThemedText>
-            </Pressable>
+                    <View style={styles.linkContainer}>
+                        <ThemedText>Already have an account? </ThemedText>
+                        <Link href="/sign-in">
+                            <ThemedText>Sign in</ThemedText>
+                        </Link>
+                    </View>
 
-            <View style={styles.linkContainer}>
-                <ThemedText>Already have an account? </ThemedText>
-                <Link href="/sign-in">
-                    <ThemedText>Sign in</ThemedText>
-                </Link>
-            </View>
-
-            {/* Required for sign-up flows. Clerk's bot sign-up protection is enabled by default */}
-            <View nativeID="clerk-captcha" />
-        </ThemedView>
+                    {/* Required for sign-up flows. Clerk's bot sign-up protection is enabled by default */}
+                    <View nativeID="clerk-captcha" />
+                </ThemedView>
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
 
@@ -184,5 +195,8 @@ const styles = StyleSheet.create({
         fontSize: 10,
         opacity: 0.5,
         marginTop: 8,
+    },
+    scrollContent: {
+        flexGrow: 1,
     },
 });

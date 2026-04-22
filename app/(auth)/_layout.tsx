@@ -12,5 +12,11 @@ export default function AuthRoutesLayout() {
         return <Redirect href={"/"} />;
     }
 
-    return <Stack />;
+    return (
+        <Stack>
+            <Stack.Screen name="sign-in" options={{ title: "Secure File Shield", headerTitleAlign: "center" }} />
+            <Stack.Screen name="sign-up" options={{ title: "Secure File Shield", headerTitleAlign: "center" }} />
+            <Stack.Screen name="index" options={{ title: "Secure File Shield", headerShown: false }} />
+        </Stack>
+    );
 }
