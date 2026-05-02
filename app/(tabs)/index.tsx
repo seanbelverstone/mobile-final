@@ -1,10 +1,32 @@
 import { Show, useClerk, useUser } from "@clerk/expo";
+import { Directory, Paths } from "expo-file-system";
 import { Link, Stack } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function Page() {
     const { user } = useUser();
     const { signOut } = useClerk();
+
+    const [files, setFiles] = useState<string[]>([]);
+
+    const loadFiles = async () => {
+        const encryptedFolderUri = `${Paths.document.uri}/encrypted`;
+        const folder = new Directory(encryptedFolderUri);
+
+        if (folder.exists) {
+            // list() returns an array of File and Directory objects
+            const contents = folder.list();
+            // Filter to get names of our .crypt files
+            const fileNames = contents.map((item) => item.name);
+            console.log(files, fileNames);
+            setFiles(fileNames);
+        }
+    };
+
+    useEffect(() => {
+        loadFiles();
+    }, []);
 
     return (
         <View style={styles.container}>
@@ -22,6 +44,19 @@ export default function Page() {
                 <Text>Hello {user?.emailAddresses[0].emailAddress}</Text>
                 {/* List out files that have been secured */}
                 {/* Each one has a View button, delete button with confirm modal */}
+                <View style={{ padding: 20 }}>
+                    <Text style={{ fontSize: 20, marginBottom: 10 }}>Your Secured Files</Text>
+                    <FlatList
+                        data={files}
+                        keyExtractor={(item) => item}
+                        renderItem={({ item }) => (
+                            <View style={{ padding: 10, borderBottomWidth: 1, borderColor: "#eee" }}>
+                                <Text>{item}</Text>
+                            </View>
+                        )}
+                        ListEmptyComponent={<Text>No encrypted files found.</Text>}
+                    />
+                </View>
 
                 <Pressable style={styles.button} onPress={() => signOut()}>
                     <Text style={styles.buttonText}>Sign out</Text>

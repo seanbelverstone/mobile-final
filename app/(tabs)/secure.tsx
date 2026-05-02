@@ -2,7 +2,7 @@ import { ThemedText } from "@/components/themed-text";
 import { Show } from "@clerk/expo";
 import CryptoJS from "crypto-js";
 import * as DocumentPicker from "expo-document-picker";
-import { File, Paths } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
 import { Link, Stack } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -28,17 +28,37 @@ export default function Page() {
     };
 
     const handleEncryption = async () => {
-        // Encrypts the file using AES and a password (user will need to enter this)
-        // display a modal with password entry textbox
-        const password = "my-secure-lab-password";
-        const encrypted = CryptoJS.AES.encrypt(fileContent, password).toString();
+        console.log("encrypting");
+        try {
+            // Define the directory path
+            const encryptedFolderUri = `${Paths.document.uri}/encrypted`;
+            console.log(encryptedFolderUri);
+            const folder = new Directory(encryptedFolderUri);
 
-        // saving a "copy" of the file as the encrypted version
-        const newPath = `${Paths.document.uri}/${fileName}.crypt`;
-        const securedFile = new File(newPath);
-        securedFile.write(encrypted);
+            // Ensure the directory exists
+            if (!folder.exists) {
+                folder.create();
+            }
 
-        // File gets shared?
+            // Encrypt the content using the state password
+            const encrypted = CryptoJS.AES.encrypt(fileContent, password).toString();
+
+            // Save to the /encrypted sub-folder
+            const newPath = `${encryptedFolderUri}/${fileName}.crypt`;
+            const securedFile = new File(newPath);
+
+            securedFile.write(encrypted);
+
+            // Success! Reset state or navigate away
+            alert("File secured successfully!");
+            setFileContent("");
+            setFileName("");
+            setPassword("");
+            setConfirmPassword("");
+        } catch (error) {
+            console.error("Encryption failed:", error);
+            alert("Failed to save encrypted file.");
+        }
     };
 
     const onChangeText = (value: string = "", setInputValue: Function = () => {}, type: string = "") => {
