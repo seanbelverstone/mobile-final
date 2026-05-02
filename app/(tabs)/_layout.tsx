@@ -38,6 +38,13 @@ export default function TabLayout() {
                     tabBarIcon: ({ color }) => <MaterialIcons name="lock" size={28} color={color} />,
                 }}
             />
+            <Tabs.Screen
+                name="reveal"
+                options={{
+                    title: "Reveal",
+                    tabBarIcon: ({ color }) => <MaterialIcons name="key" size={28} color={color} />,
+                }}
+            />
         </Tabs>
     );
 }

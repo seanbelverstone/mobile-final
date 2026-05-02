@@ -78,11 +78,6 @@ export default function Page() {
         setConfirmPassword("");
     };
 
-    // Maybe select the files, display them on the screen
-    // Then, once the user is ready, let them click "Encrypt"
-    // A progress bar (or spinning circle) appears
-    // after it's finished, we go back to the View tab and it shows the filenames listed
-
     return (
         <View style={styles.container}>
             <Stack.Screen options={{ headerShown: false }} />
@@ -96,7 +91,6 @@ export default function Page() {
             </Show>
             <Show when="signed-in">
                 {/* Clicking button takes you through native file explorer */}
-                {/* Progress bar for encryption? */}
                 {fileContent ? (
                     <>
                         <ThemedText style={styles.label}>Enter a password to encrypt the file</ThemedText>
@@ -126,7 +120,7 @@ export default function Page() {
                     </>
                 ) : (
                     <>
-                        <Text>Secure more files here</Text>
+                        <Text style={styles.title}>Secure and Encrypt Files</Text>
                         <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]} onPress={handleSelection}>
                             <ThemedText style={styles.buttonText}>Secure a File</ThemedText>
                         </Pressable>

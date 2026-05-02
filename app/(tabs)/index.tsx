@@ -44,19 +44,32 @@ export default function Page() {
             <Show when="signed-in">
                 <Text>Hello {user?.emailAddresses[0].emailAddress}</Text>
                 {/* List out files that have been secured */}
-                {/* Each one has a View button, delete button with confirm modal */}
                 <View style={{ padding: 20 }}>
-                    <Text style={{ fontSize: 20, marginBottom: 10 }}>Your Secured Files</Text>
-                    <FlatList
-                        data={files}
-                        keyExtractor={(item) => item}
-                        renderItem={({ item }) => (
-                            <View style={{ padding: 10, borderBottomWidth: 1, borderColor: "#eee" }}>
-                                <Text>{item}</Text>
-                            </View>
-                        )}
-                        ListEmptyComponent={<Text>No encrypted files found.</Text>}
-                    />
+                    {files.length > 0 ? (
+                        <>
+                            <Text style={{ fontSize: 20, marginBottom: 10 }}>Your Secured Files</Text>
+                            <FlatList
+                                data={files}
+                                keyExtractor={(item) => item}
+                                renderItem={({ item }) => (
+                                    <View style={{ padding: 10, borderBottomWidth: 1, borderColor: "#eee" }}>
+                                        <Text>{item}</Text>
+                                    </View>
+                                )}
+                                ListEmptyComponent={<Text>No encrypted files found.</Text>}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            <Text style={{ fontSize: 20, marginBottom: 10 }}>How to secure files</Text>
+                            <Text>Click the Secure tab at the bottom, and select a file to encrypt.</Text>
+                            <Text>
+                                Follow the process and set a password. Once the file has been encrypted, you will get the option to store the new encrypted version in your phone. The temporary files
+                                will then be cleared.
+                            </Text>
+                            <Text>Click the Reveal tab below to remove encryption.</Text>
+                        </>
+                    )}
                 </View>
 
                 <Pressable style={styles.button} onPress={() => signOut()}>
