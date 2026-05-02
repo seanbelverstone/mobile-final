@@ -19,6 +19,7 @@ export default function Page() {
             const contents = folder.list();
             // Filter to get names of our .crypt files
             const fileNames = contents.map((item) => item.name);
+            // fileNames.some() - make it so we check the filenames against whats already stored, if its different, set them again
             console.log(files, fileNames);
             setFiles(fileNames);
         }
