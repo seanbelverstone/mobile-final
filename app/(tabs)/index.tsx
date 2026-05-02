@@ -20,6 +20,8 @@ export default function Page() {
             </Show>
             <Show when="signed-in">
                 <Text>Hello {user?.emailAddresses[0].emailAddress}</Text>
+                {/* List out files that have been secured */}
+                {/* Each one has a View button, delete button with confirm modal */}
                 <Pressable style={styles.button} onPress={() => signOut()}>
                     <Text style={styles.buttonText}>Sign out</Text>
                 </Pressable>
