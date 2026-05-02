@@ -70,6 +70,14 @@ export default function Page() {
         }
     };
 
+    const handleCancel = () => {
+        alert("Operation successfully cancelled");
+        setFileContent("");
+        setFileName("");
+        setPassword("");
+        setConfirmPassword("");
+    };
+
     // Maybe select the files, display them on the screen
     // Then, once the user is ready, let them click "Encrypt"
     // A progress bar (or spinning circle) appears
@@ -112,6 +120,9 @@ export default function Page() {
                         <Pressable style={({ pressed }) => [styles.button, !valid && styles.buttonDisabled, pressed && styles.buttonPressed]} onPress={handleEncryption} disabled={!valid}>
                             <ThemedText style={styles.buttonText}>Continue</ThemedText>
                         </Pressable>
+                        <Pressable style={({ pressed }) => [styles.button, styles.cancelButton, !valid && pressed && styles.buttonPressed]} onPress={handleCancel}>
+                            <ThemedText style={styles.buttonText}>Cancel</ThemedText>
+                        </Pressable>
                     </>
                 ) : (
                     <>
@@ -151,6 +162,9 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         alignItems: "center",
         color: "#fff",
+    },
+    cancelButton: {
+        backgroundColor: "darkred",
     },
     buttonText: {
         color: "#fff",
