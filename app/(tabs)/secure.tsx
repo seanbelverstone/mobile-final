@@ -1,26 +1,35 @@
+import { ThemedText } from "@/components/themed-text";
 import { Show } from "@clerk/expo";
-import { Button } from "@react-navigation/elements";
 import CryptoJS from "crypto-js";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import { Link, Stack } from "expo-router";
-import * as Sharing from "expo-sharing";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function Page() {
-    const handleEncrypt = async () => {
+    const [fileName, setFileName] = useState("");
+    const [fileContent, setFileContent] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [valid, setValid] = useState(false);
+
+    const handleSelection = async () => {
         // User select a file
         const result = await DocumentPicker.getDocumentAsync({ type: "*/*" });
         if (result.canceled) return;
 
         const fileUri = result.assets[0].uri;
-        const fileName = result.assets[0].name;
+        setFileName(result.assets[0].name);
 
         // Converts the file to base64
         const pickedFile = new File(fileUri);
-        const fileContent = await pickedFile.base64();
+        setFileContent(await pickedFile.base64());
+    };
 
+    const handleEncryption = async () => {
         // Encrypts the file using AES and a password (user will need to enter this)
+        // display a modal with password entry textbox
         const password = "my-secure-lab-password";
         const encrypted = CryptoJS.AES.encrypt(fileContent, password).toString();
 
@@ -30,7 +39,15 @@ export default function Page() {
         securedFile.write(encrypted);
 
         // File gets shared?
-        await Sharing.shareAsync(newPath);
+    };
+
+    const onChangeText = (value: string = "", setInputValue: Function = () => {}, type: string = "") => {
+        setInputValue(value);
+        if (type === "password") {
+            setValid(value === confirmPassword && value.length > 0);
+        } else {
+            setValid(value === password && value.length > 0);
+        }
     };
 
     // Maybe select the files, display them on the screen
@@ -41,7 +58,6 @@ export default function Page() {
     return (
         <View style={styles.container}>
             <Stack.Screen options={{ headerShown: false }} />
-            <Text>Secure more files here</Text>
             <Show when="signed-out">
                 <Link href="/(auth)/sign-in">
                     <Text>Sign in</Text>
@@ -51,9 +67,40 @@ export default function Page() {
                 </Link>
             </Show>
             <Show when="signed-in">
-                <Button onPress={handleEncrypt}>Secure a File</Button>
                 {/* Clicking button takes you through native file explorer */}
                 {/* Progress bar for encryption? */}
+                {fileContent ? (
+                    <>
+                        <ThemedText style={styles.label}>Enter a password to encrypt the file</ThemedText>
+                        <TextInput
+                            style={styles.input}
+                            value={password}
+                            placeholder="Enter password"
+                            placeholderTextColor="#666666"
+                            secureTextEntry={true}
+                            onChangeText={(password) => onChangeText(password, setPassword, "password")}
+                        />
+                        <ThemedText style={styles.label}>Confirm password</ThemedText>
+                        <TextInput
+                            style={styles.input}
+                            value={confirmPassword}
+                            placeholder="Confirm password"
+                            placeholderTextColor="#666666"
+                            secureTextEntry={true}
+                            onChangeText={(confirmPassword) => onChangeText(confirmPassword, setConfirmPassword, "confirm")}
+                        />
+                        <Pressable style={({ pressed }) => [styles.button, !valid && styles.buttonDisabled, pressed && styles.buttonPressed]} onPress={handleEncryption} disabled={!valid}>
+                            <ThemedText style={styles.buttonText}>Continue</ThemedText>
+                        </Pressable>
+                    </>
+                ) : (
+                    <>
+                        <Text>Secure more files here</Text>
+                        <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]} onPress={handleSelection}>
+                            <ThemedText style={styles.buttonText}>Secure a File</ThemedText>
+                        </Pressable>
+                    </>
+                )}
             </Show>
         </View>
     );
@@ -70,15 +117,35 @@ const styles = StyleSheet.create({
         fontSize: 24,
         fontWeight: "bold",
     },
+    buttonDisabled: {
+        opacity: 0.5,
+    },
+    buttonPressed: {
+        opacity: 0.7,
+    },
     button: {
+        opacity: 1,
         backgroundColor: "#0a7ea4",
         paddingVertical: 12,
         paddingHorizontal: 24,
         borderRadius: 8,
         alignItems: "center",
+        color: "#fff",
     },
     buttonText: {
         color: "#fff",
         fontWeight: "600",
+    },
+    label: {
+        fontWeight: "600",
+        fontSize: 14,
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 8,
+        padding: 12,
+        fontSize: 16,
+        backgroundColor: "#fff",
     },
 });
