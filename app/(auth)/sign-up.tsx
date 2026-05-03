@@ -137,6 +137,8 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     title: {
+        fontSize: 24,
+        fontWeight: "bold",
         marginBottom: 8,
     },
     label: {

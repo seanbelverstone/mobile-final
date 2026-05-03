@@ -111,7 +111,9 @@ export default function Page() {
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
             <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
                 <ThemedView style={styles.container}>
-                    <Image style={{ resizeMode: "contain", width: 200, height: 200 }} source={require("@/assets/main-logo.png")} />
+                    <View style={{ width: "100%", alignItems: "center" }}>
+                        <Image style={{ resizeMode: "contain", width: 200, height: 200 }} source={require("@/assets/main-logo.png")} />
+                    </View>
                     <ThemedText style={styles.title}>Sign in</ThemedText>
                     <ThemedText style={styles.label}>Email address</ThemedText>
                     <TextInput
@@ -159,8 +161,11 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 20,
         gap: 12,
+        alignContent: "center",
     },
     title: {
+        fontSize: 24,
+        fontWeight: "bold",
         marginBottom: 8,
     },
     label: {

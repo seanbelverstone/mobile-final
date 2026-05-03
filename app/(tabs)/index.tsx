@@ -88,10 +88,10 @@ export default function Page() {
             <Text style={styles.title}>Welcome!</Text>
             <Show when="signed-out">
                 <Link href="/(auth)/sign-in">
-                    <Text>Sign in</Text>
+                    <Text style={styles.title}>Sign in</Text>
                 </Link>
                 <Link href="/(auth)/sign-up">
-                    <Text>Sign up</Text>
+                    <Text style={styles.title}>Sign up</Text>
                 </Link>
             </Show>
             <Show when="signed-in">
