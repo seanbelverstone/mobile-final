@@ -42,12 +42,11 @@ export default function Page() {
                 return;
             }
 
-            const contents = folder.list(); // This gives us an array of File/Directory objects
+            const contents = folder.list();
+            // This gives us an array of File/Directory objects
 
             for (const item of contents) {
                 if (item instanceof File) {
-                    // FIX: Using readText() instead of read()
-                    // If you don't need the string here, you can just share the URI directly
                     if (await Sharing.isAvailableAsync()) {
                         await Sharing.shareAsync(item.uri);
                         // user can share it to GoogleDrive here
@@ -176,6 +175,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24,
         borderRadius: 8,
         alignItems: "center",
+        marginBottom: 8,
     },
     buttonText: {
         color: "#fff",
