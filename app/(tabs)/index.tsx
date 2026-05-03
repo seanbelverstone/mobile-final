@@ -1,8 +1,9 @@
 import { Show, useClerk, useUser } from "@clerk/expo";
-import { Directory, Paths } from "expo-file-system";
-import { Link, Stack } from "expo-router";
-import { useEffect, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { Directory, File, Paths } from "expo-file-system";
+import { Link, Stack, useFocusEffect } from "expo-router";
+import * as Sharing from "expo-sharing"; // Better fallback than DocumentPicker if saveAsAsync is missing
+import { useCallback, useState } from "react";
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function Page() {
     const { user } = useUser();
@@ -25,9 +26,61 @@ export default function Page() {
         }
     };
 
-    useEffect(() => {
-        loadFiles();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            loadFiles();
+        }, []),
+    );
+
+    const exportAndClear = async () => {
+        try {
+            const encryptedFolderUri = `${Paths.document.uri}/encrypted`;
+            const folder = new Directory(encryptedFolderUri);
+
+            if (!folder.exists) {
+                alert("No files found to export.");
+                return;
+            }
+
+            const contents = folder.list(); // This gives us an array of File/Directory objects
+
+            for (const item of contents) {
+                if (item instanceof File) {
+                    // FIX: Using readText() instead of read()
+                    // If you don't need the string here, you can just share the URI directly
+                    if (await Sharing.isAvailableAsync()) {
+                        await Sharing.shareAsync(item.uri);
+                        // user can share it to GoogleDrive here
+                    }
+                }
+            }
+
+            folder.delete();
+            folder.create();
+            loadFiles();
+
+            alert("Export process complete!");
+        } catch (error) {
+            console.error("Export failed:", error);
+        }
+    };
+
+    const clearFiles = () => {
+        const encryptedFolderUri = `${Paths.document.uri}/encrypted`;
+        const folder = new Directory(encryptedFolderUri);
+        Alert.alert("Confirm", "Are you sure you want to remove all temporary encrypted files?", [
+            {
+                text: "Yes",
+                onPress: () => {
+                    folder.delete();
+                    folder.create();
+                    loadFiles();
+                    alert("Files cleared.");
+                },
+            },
+            { text: "No", style: "cancel" },
+        ]);
+    };
 
     return (
         <View style={styles.container}>
@@ -58,17 +111,29 @@ export default function Page() {
                                 )}
                                 ListEmptyComponent={<Text>No encrypted files found.</Text>}
                             />
+                            <Pressable style={styles.cancelButton} onPress={clearFiles}>
+                                <Text style={styles.buttonText}>Clear Files</Text>
+                            </Pressable>
+                            <Pressable style={styles.exportButton} onPress={exportAndClear}>
+                                <Text style={styles.buttonText}>Save Encrypted Files</Text>
+                            </Pressable>
                         </>
                     ) : (
-                        <>
-                            <Text style={{ fontSize: 20, marginBottom: 10 }}>How to secure files</Text>
-                            <Text>Click the Secure tab at the bottom, and select a file to encrypt.</Text>
-                            <Text>
-                                Follow the process and set a password. Once the file has been encrypted, you will get the option to store the new encrypted version in your phone. The temporary files
-                                will then be cleared.
+                        <View>
+                            <Text style={{ fontSize: 20, marginBottom: 10 }}>How to Secure Files</Text>
+                            <Text style={styles.info}>
+                                1. Click the <Text style={styles.strong}>Secure</Text> tab at the bottom, and select a file to encrypt.
                             </Text>
-                            <Text>Click the Reveal tab below to remove encryption.</Text>
-                        </>
+                            <Text style={styles.info}>
+                                2. Follow the process and set a password. Once the file has been encrypted, return to the <Text style={styles.strong}>View</Text> page.
+                            </Text>
+                            <Text style={styles.info}>
+                                3. Click the <Text style={styles.strong}>Save Encrypted Files</Text> button to save the file to your online storage, like Google Drive.
+                            </Text>
+                            <Text style={styles.info}>
+                                4. Click the <Text style={styles.strong}>Reveal</Text> tab below to remove encryption from previously secured files.
+                            </Text>
+                        </View>
                     )}
                 </View>
 
@@ -98,8 +163,29 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         alignItems: "center",
     },
+    exportButton: {
+        backgroundColor: "darkgreen",
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        borderRadius: 8,
+        alignItems: "center",
+    },
+    cancelButton: {
+        backgroundColor: "darkred",
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        borderRadius: 8,
+        alignItems: "center",
+    },
     buttonText: {
         color: "#fff",
         fontWeight: "600",
+    },
+    info: {
+        paddingBottom: 20,
+    },
+    strong: {
+        fontWeight: "bold",
+        textDecorationLine: "underline",
     },
 });

@@ -3,9 +3,10 @@ import { Show } from "@clerk/expo";
 import CryptoJS from "crypto-js";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
+import * as FileSystemLegacy from "expo-file-system/legacy"; // SDK 54 stable file operations
 import { Link, Stack } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function Page() {
     const [fileName, setFileName] = useState("");
@@ -13,6 +14,7 @@ export default function Page() {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [valid, setValid] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
 
     const handleSelection = async () => {
         // User select a file
@@ -28,14 +30,14 @@ export default function Page() {
     };
 
     const handleEncryption = async () => {
-        console.log("encrypting");
+        console.log("encrypting...");
+        setIsProcessing(true);
+
         try {
             // Define the directory path
             const encryptedFolderUri = `${Paths.document.uri}/encrypted`;
-            console.log(encryptedFolderUri);
             const folder = new Directory(encryptedFolderUri);
 
-            // Ensure the directory exists
             if (!folder.exists) {
                 folder.create();
             }
@@ -45,19 +47,22 @@ export default function Page() {
 
             // Save to the /encrypted sub-folder
             const newPath = `${encryptedFolderUri}/${fileName}.crypt`;
-            const securedFile = new File(newPath);
 
-            securedFile.write(encrypted);
+            // FIX: Use the SDK 54 Legacy API to ensure a stable write operation
+            await FileSystemLegacy.writeAsStringAsync(newPath, encrypted);
 
-            // Success! Reset state or navigate away
-            alert("File secured successfully!");
+            // Success! Reset state
+            Alert.alert("Success", "File secured successfully!");
             setFileContent("");
             setFileName("");
             setPassword("");
             setConfirmPassword("");
+            setValid(false);
         } catch (error) {
             console.error("Encryption failed:", error);
-            alert("Failed to save encrypted file.");
+            Alert.alert("Error", "Failed to save encrypted file.");
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -71,11 +76,12 @@ export default function Page() {
     };
 
     const handleCancel = () => {
-        alert("Operation successfully cancelled");
+        Alert.alert("Cancelled", "Operation successfully cancelled");
         setFileContent("");
         setFileName("");
         setPassword("");
         setConfirmPassword("");
+        setValid(false);
     };
 
     return (
@@ -90,9 +96,9 @@ export default function Page() {
                 </Link>
             </Show>
             <Show when="signed-in">
-                {/* Clicking button takes you through native file explorer */}
                 {fileContent ? (
                     <>
+                        <Text>Selected File: {fileName}</Text>
                         <ThemedText style={styles.label}>Enter a password to encrypt the file</ThemedText>
                         <TextInput
                             style={styles.input}
@@ -111,10 +117,14 @@ export default function Page() {
                             secureTextEntry={true}
                             onChangeText={(confirmPassword) => onChangeText(confirmPassword, setConfirmPassword, "confirm")}
                         />
-                        <Pressable style={({ pressed }) => [styles.button, !valid && styles.buttonDisabled, pressed && styles.buttonPressed]} onPress={handleEncryption} disabled={!valid}>
-                            <ThemedText style={styles.buttonText}>Continue</ThemedText>
+                        <Pressable
+                            style={({ pressed }) => [styles.button, (!valid || isProcessing) && styles.buttonDisabled, pressed && styles.buttonPressed]}
+                            onPress={handleEncryption}
+                            disabled={!valid || isProcessing}
+                        >
+                            <ThemedText style={styles.buttonText}>{isProcessing ? "Encrypting..." : "Continue"}</ThemedText>
                         </Pressable>
-                        <Pressable style={({ pressed }) => [styles.button, styles.cancelButton, !valid && pressed && styles.buttonPressed]} onPress={handleCancel}>
+                        <Pressable style={({ pressed }) => [styles.button, styles.cancelButton, pressed && styles.buttonPressed]} onPress={handleCancel} disabled={isProcessing}>
                             <ThemedText style={styles.buttonText}>Cancel</ThemedText>
                         </Pressable>
                     </>
@@ -124,6 +134,7 @@ export default function Page() {
                         <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]} onPress={handleSelection}>
                             <ThemedText style={styles.buttonText}>Secure a File</ThemedText>
                         </Pressable>
+                        <Text>Finished choosing files? Return to the View tab to see and save the encrypted versions to your device.</Text>
                     </>
                 )}
             </Show>
